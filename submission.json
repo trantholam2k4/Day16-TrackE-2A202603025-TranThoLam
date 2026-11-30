@@ -1,23 +1,23 @@
 {
-  "schema": "day16-codex-v1",
-  "group_id": "36",
+  "schema": "day16-trackE-nhom36-submission-v1.0.json",
+  "group_id": "03025",
   "track": "E",
-  "status": "draft",
+  "status": "partial",
   "protocol": {
-    "pool": "",
+    "pool": "COCO-2017 validation; snapshot day16_pool/raw_source_labels.json: 15 images, 180 annotations; collection seed=16",
     "evaluation_unit": "annotation",
     "baseline": {
-      "name": "",
+      "name": "Chỉ đổi tên lớp theo mapping; giữ box gốc và lớp nguồn khi không có lớp đích; không xử lý crowd hoặc kích thước",
       "seed": null
     },
     "proposed": {
-      "name": "",
+      "name": "Ánh xạ person/vehicle v1; giữ crowd làm ignore cần review; chặn lớp ngoài phạm vi; kiểm tra và cắt box vào ảnh; chặn cạnh dưới 10 px",
       "seed": null
     },
-    "split_rule": "",
-    "verification_rule": "",
+    "split_rule": "So sánh ghép cặp trên cùng 180 annotation của 15 ảnh role=pool; không huấn luyện, chưa có test độc lập. group_id scene-XX là mã theo ảnh, chưa xác minh độc lập cảnh.",
+    "verification_rule": "Đối chiếu với 6 kỳ vọng khai báo trong EXPECTED của convert_labels.py và xuất thành method=expected; so sánh status, target_class, ignore và bốn tọa độ theo giá trị số. Kiểm tra hình học và phạm vi lớp trên các nhãn converted, ignore=false. Thời điểm chốt kỳ vọng và kiểm tra độc lập cần nhóm xác nhận; kết quả hiện tại là kiểm tra hồi quy trên snapshot.",
     "tolerance_px": 0,
-    "target_guideline": "",
+    "target_guideline": "README.md, Quy tắc nhãn đích v1: person; vehicle gồm car/truck/bus; crowd ưu tiên review và ignore=true; lớp không ánh xạ bị blocked; box converted phải hữu hạn, 0<=x1<x2<=width, 0<=y1<y2<=height và mỗi cạnh >=10 px sau clipping. Ngưỡng 10 px là quy tắc riêng của nhóm.",
     "box_coordinates": "xyxy_pixel"
   }
 }
