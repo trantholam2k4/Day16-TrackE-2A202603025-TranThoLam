@@ -1,1 +1,7 @@
 source_class,target_class,action,rule,version
+person,person,converted,Giu khung nguoi neu kich thuoc hop le (>=10px) va khong phai iscrowd,v1
+car,vehicle,converted,Gop o to con vao lop vehicle neu kich thuoc hop le (>=10px),v1
+truck,vehicle,converted,Gop xe tai vao lop vehicle neu kich thuoc hop le (>=10px),v1
+bus,vehicle,converted,Gop xe buyt vao lop vehicle neu kich thuoc hop le (>=10px),v1
+cell phone,,blocked,Loai bo vat the ngoai pham vi 2 lop dich (person va vehicle),v1
+iscrowd,,review,Giu toa do vung dam dong/bo qua (ignore=true) de khong tinh phat khi danh gia,v1

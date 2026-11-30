@@ -47,9 +47,14 @@ def prepare_day16_dataset(num_samples=20, out_dir="day16_pool"):
                 dst.write(src.read())
 
         # Lấy thông tin bản quyền từ metadata của COCO
+        # Lấy thông tin bản quyền từ metadata của COCO (xử lý trực tiếp dạng str)
         license_info = getattr(sample, "license", None)
-        license_name = license_info.name if license_info else "CC-BY-2.0"
-        license_url = license_info.url if (license_info and license_info.url) else "https://cocodataset.org/#termsofuse"
+        if isinstance(license_info, str) and license_info.strip():
+            license_name = license_info.strip()
+            license_url = license_name if license_name.startswith("http") else "https://cocodataset.org/#termsofuse"
+        else:
+            license_name = "CC-BY-2.0"
+            license_url = "https://cocodataset.org/#termsofuse"
         
         # Kiểm tra quyền: COCO dùng các giấy phép Creative Commons đều cho phép chia sẻ học thuật
         is_allowed = "allowed" if license_info else "review"
@@ -76,12 +81,18 @@ def prepare_day16_dataset(num_samples=20, out_dir="day16_pool"):
         })
 
         # Lưu nhãn gốc (tọa độ COCO là [x_top_left, y_top_left, width, height] chuẩn hóa [0,1])
-        w = sample.metadata.width
-        h = sample.metadata.height
-        
-        if sample.ground_truth:
-            for det_idx, det in enumerate(sample.ground_truth.detections, start=1):
-                # Chuyển từ tọa độ chuẩn hóa của FiftyOne sang xyxy_pixel của nguồn
+        # Đảm bảo luôn lấy được chiều rộng & chiều cao ảnh
+        if sample.metadata is not None:
+            w, h = sample.metadata.width, sample.metadata.height
+        else:
+            from PIL import Image
+            with Image.open(dest_img_path) as im:
+                w, h = im.size
+
+        # COCO trong FiftyOne lưu ở trường 'detections'
+        det_field = getattr(sample, "detections", None) or getattr(sample, "ground_truth", None)
+        if det_field and hasattr(det_field, "detections"):
+            for det_idx, det in enumerate(det_field.detections, start=1):
                 rel_x, rel_y, rel_w, rel_h = det.bounding_box
                 x1 = round(rel_x * w, 1)
                 y1 = round(rel_y * h, 1)
@@ -98,7 +109,6 @@ def prepare_day16_dataset(num_samples=20, out_dir="day16_pool"):
                     "iscrowd": getattr(det, "iscrowd", 0),
                     "bbox_xyxy": [x1, y1, x2, y2]
                 })
-
     # Xuất ra file data_manifest.csv chuẩn UTF-8
     df_manifest = pd.DataFrame(manifest_rows)
     df_manifest.to_csv("data_manifest.csv", index=False, encoding="utf-8")
